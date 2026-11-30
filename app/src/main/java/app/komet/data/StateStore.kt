@@ -7,7 +7,11 @@ import app.komet.domain.Curriculum
 import app.komet.domain.DayStats
 import app.komet.domain.DiscoveryWorkshop
 import app.komet.domain.HeroLook
+import app.komet.domain.LanternBookmark
+import app.komet.domain.LanternPage
+import app.komet.domain.LanternStage
 import app.komet.domain.LetterCase
+import app.komet.domain.LetterStamp
 import app.komet.domain.Maalform
 import app.komet.domain.Profile
 import app.komet.domain.RaceMode
@@ -124,6 +128,11 @@ class StateStore(private val file: File) {
             put("equipped", JSONObject().apply { profile.equipped.forEach { (slot, id) -> put(slot.name, id) } })
             put("collectedNuggets", JSONArray().apply { profile.collectedNuggets.sorted().forEach { put(it) } })
             put("adventures", JSONArray().apply { profile.adventures.sorted().forEach { put(it) } })
+            profile.signalReply?.let { put("signalReply", it.name) }
+            put("lanternBook", JSONObject().apply {
+                put("page", profile.lanternBookmark.page.name)
+                put("stage", profile.lanternBookmark.stage.name)
+            })
             put("hero", JSONObject().apply {
                 put("suit", profile.hero.suit)
                 put("skin", profile.hero.skin)
@@ -252,6 +261,13 @@ class StateStore(private val file: File) {
                 } ?: emptyMap(),
                 collectedNuggets = strings(json.optJSONArray("collectedNuggets")).filter { Curriculum.skill(it) != null }.toSet(),
                 adventures = strings(json.optJSONArray("adventures")).filter { Adventures.quest(it) != null }.toSet(),
+                signalReply = enumOrNull<LetterStamp>(json.optString("signalReply")),
+                lanternBookmark = json.optJSONObject("lanternBook")?.let { book ->
+                    val page = enumOrNull<LanternPage>(book.optString("page")) ?: return@let null
+                    val stage = enumOrNull<LanternStage>(book.optString("stage")) ?: LanternStage.READING
+                    if (stage == LanternStage.FINISHED && page != LanternPage.BRANCH) LanternBookmark(page)
+                    else LanternBookmark(page, stage)
+                } ?: LanternBookmark(),
             )
         }
 

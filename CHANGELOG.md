@@ -1,5 +1,12 @@
 # Endringslogg
 
+## 2.4.0 · 30. november 2026 · Kalender og lesereiser
+
+- Vel landingsdato på kalenderen til Bolt og øv på vekedagar, månader og månadsskifte.
+- Følg spora i Signalboka og les den illustrerte forteljinga *Lyset i sivet* på nynorsk eller bokmål.
+- Fagoversikta og øvingane har opnare svarrader. Taltastaturet har eige oppsett på låge, liggjande skjermar.
+- Siste svar gir utteljing sjølv om barnet går ut før resultatskjermen. Rakettløpet pausar i bakgrunnen, og nullstilling omfattar verkstadene. Android-backup av profilane er slått av.
+
 ## 2.3.0 · 20. november 2026 · Jordatlas og planetreiser
 
 - Jorda har fått eit atlas med elleve nivå frå førskule til 3. klasse. Finn flagg, hovudstader, verdsdelar og hav, bruk kompass og målestokk eller trykk på kartet for å leggje til kai.

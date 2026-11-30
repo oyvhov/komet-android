@@ -55,6 +55,8 @@ import app.komet.ui.screens.ResultScreen
 import app.komet.ui.scene.HeroEditorScreen
 import app.komet.ui.scene.PlanetScreen
 import app.komet.ui.scene.AdventureScreen
+import app.komet.ui.scene.SignalBookScreen
+import app.komet.ui.scene.LanternBookScreen
 import app.komet.ui.scene.ShopScreen
 import app.komet.ui.scene.StarMapScreen
 import app.komet.ui.scene.SolarOverviewScreen
@@ -66,7 +68,11 @@ import app.komet.ui.theme.LocalMotion
 
 @Composable
 fun KometApp(vm: KometViewModel) {
-    val profile = vm.state.activeProfile
+    val profile = vm.profile
+    LaunchedEffect(profile?.id, vm.state.profiles.isEmpty()) {
+        if (profile == null) vm.restoreProfileIfMissing()
+    }
+    LaunchedEffect(vm.settings) { vm.applySettings() }
     val prefs = ReadingPrefs(profile?.maalform ?: Maalform.NYNORSK, profile?.letterCase ?: LetterCase.UPPER)
     var confirmQuit by remember { mutableStateOf(false) }
 
@@ -124,6 +130,8 @@ fun KometApp(vm: KometViewModel) {
                         is Screen.SolarWorld -> SolarWorldScreen(vm, target.destination)
                         is Screen.World -> PlanetScreen(vm, target.subject)
                         is Screen.Adventure -> AdventureScreen(vm, target)
+                        is Screen.SignalBook -> SignalBookScreen(vm, target)
+                        Screen.LanternBook -> LanternBookScreen(vm)
                         Screen.Play -> PlayScreen(vm, onQuit = { confirmQuit = true })
                         Screen.Result -> ResultScreen(vm)
                         Screen.Collection -> CollectionScreen(vm)
@@ -146,7 +154,13 @@ fun KometApp(vm: KometViewModel) {
             // Carrying on is the big gold choice; leaving is the quieter one, and the X just closes the question.
             KometDialog(onClose = { confirmQuit = false }) {
                 GameText(S.quitTitle.str(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(end = 24.dp))
-                Text(S.quitBody.str(), style = MaterialTheme.typography.bodyLarge, color = K.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                val leaving = vm.round
+                val quitMessage = when {
+                    leaving?.completedResult != null -> app.komet.domain.txt("Runden er lagra.", "Runden er lagret.")
+                    leaving?.isReview == true -> app.komet.domain.txt("Svara dine er lagra.", "Svarene dine er lagret.")
+                    else -> S.quitBody
+                }
+                Text(quitMessage.str(), style = MaterialTheme.typography.bodyLarge, color = K.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 BigButton(S.keepGoing.str(), onClick = { confirmQuit = false }, icon = KometIcons.Play, modifier = Modifier.fillMaxWidth())
                 BigButton(
                     S.quit.str(),

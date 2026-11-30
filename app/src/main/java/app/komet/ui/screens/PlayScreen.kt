@@ -147,7 +147,7 @@ fun PlayScreen(vm: KometViewModel, onQuit: () -> Unit) {
     }
     // Move on by itself after a right answer; long rewards get time to be read aloud.
     LaunchedEffect(round, round.index, phase, companionOpen) {
-        if (phase == Phase.CORRECT && !mission && !atlas && !companionOpen) {
+        if (phase == Phase.CORRECT && !mission && !atlas && question.landingTrip == null && !companionOpen) {
             val reward = question.reward?.nn?.length ?: 0
             delay((1100L + reward * 45L).coerceAtMost(3800L))
             vm.next()
@@ -201,7 +201,7 @@ fun PlayScreen(vm: KometViewModel, onQuit: () -> Unit) {
                 nextText = if (mission) {
                     if (launching) txt("På veg!", "På vei!").str() else txt("Send hjelpa!", "Send hjelpen!").str()
                 } else S.onward.str(),
-                showExplanation = mission,
+                showExplanation = mission || question.landingTrip != null,
             )
         }
     }
@@ -212,12 +212,21 @@ fun PlayScreen(vm: KometViewModel, onQuit: () -> Unit) {
         return
     }
     Box(Modifier.fillMaxSize()) {
-        SubjectBackdrop(round.skill.subject)
+        if (question.landingTrip != null) {
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(
+                listOf(Color(0xFF102036), Color(0xFF153D46), Color(0xFF0B2331)))))
+        } else SubjectBackdrop(round.skill.subject)
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
-            val wide = maxWidth >= (if (LocalDensity.current.fontScale >= 1.6f) 840.dp else 720.dp) && maxHeight >= 450.dp
+            val short = maxHeight < 450.dp
+            val largeType = LocalDensity.current.fontScale >= 1.6f
+            val wide = maxWidth >= (if (largeType) 840.dp else 720.dp) || (short && maxWidth >= 580.dp)
+            val scrollPage = largeType || maxHeight < 640.dp
+            val trip = question.landingTrip
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                TopBar(vm, round, accent, onQuit, companion, showCompanion = !wide, companionEnabled = !launching) { companionOpen = true }
-                if (wide) {
+                TopBar(vm, round, accent, onQuit, companion, showCompanion = !wide || short || trip != null, companionEnabled = !launching) { companionOpen = true }
+                if (trip != null) {
+                    LandingCalendar(trip, round, vm::choose, banner)
+                } else if (wide) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Row(
                             Modifier
@@ -252,8 +261,8 @@ fun PlayScreen(vm: KometViewModel, onQuit: () -> Unit) {
                                     .verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                             ) {
-                                HeroCorner(vm, round, companion, companionEnabled = !launching) { companionOpen = true }
-                                AnswerArea(vm, round, correctText)
+                                if (!short) HeroCorner(vm, round, companion, companionEnabled = !launching) { companionOpen = true }
+                                AnswerArea(vm, round, correctText, compactKeypad = short)
                                 banner()
                             }
                         }
@@ -263,11 +272,12 @@ fun PlayScreen(vm: KometViewModel, onQuit: () -> Unit) {
                         Modifier
                             .widthIn(max = 720.dp)
                             .fillMaxSize()
+                            .then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         PromptLine(question.prompt.str(), tryAgainVisible)
-                        TaskCard(vm, round, visualState, Modifier.weight(1f), launching)
+                        TaskCard(vm, round, visualState, if (scrollPage) Modifier.height(240.dp) else Modifier.weight(1f), launching)
                         AnswerArea(vm, round, correctText)
                         banner()
                     }
@@ -460,7 +470,7 @@ private fun TaskCard(vm: KometViewModel, round: RoundState, state: VisualState, 
 }
 
 @Composable
-private fun ColumnScope.AnswerArea(vm: KometViewModel, round: RoundState, correctText: String?) {
+private fun ColumnScope.AnswerArea(vm: KometViewModel, round: RoundState, correctText: String?, compactKeypad: Boolean = false) {
     val question = round.question
     val answering = round.phase == Phase.ANSWERING
     when (val answer = question.answer) {
@@ -498,6 +508,7 @@ private fun ColumnScope.AnswerArea(vm: KometViewModel, round: RoundState, correc
             // Once the answer is known the keypad makes room for the banner.
             if (answering) {
                 Keypad(
+                    compactLandscape = compactKeypad,
                     onDigit = vm::typeDigit,
                     onErase = vm::eraseDigit,
                     onSubmit = vm::submitNumber,

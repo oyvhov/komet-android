@@ -126,6 +126,7 @@ data class Question(
     val explanation: Txt? = null,
     /** Optional support that the lightbulb reveals. */
     val hint: Visual? = null,
+    val landingTrip: LandingTrip? = null,
 )
 
 class QuestionContext(

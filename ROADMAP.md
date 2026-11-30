@@ -64,11 +64,12 @@ lærer undervegs. Alt fyller skjermen på både mobil og nettbrett, med grafikk,
       kapittel, øvingsverkstad, landingsplass, mål og innbyggjarar. Pip, Mira, Rio og Vega har no tre
       oppdrag kvar. Krystallfyret, signalbrua, stjernehagen og teleskopet endrar seg varig etter
       fullførte oppdrag. Mobil, nettbrett, begge målformer og stor skrift er kontrollerte lokalt.
-- [ ] **5. Historia.** Hovudforteljing i kapittel, oppdragsbok, korte animerte mellomscener med
+- [x] **5. Historia.** Hovudforteljing i kapittel, oppdragsbok, korte animerte mellomscener med
       opplesing, og løningar som endrar verda.
       *Gjort:* Bolt ønskjer velkomen til kvar planet første gong. Fire lokale forteljingar i tre
-      kapittel, takk frå innbyggjarane og lagra endringar i stadene. *Att:* ei hovudforteljing som
-      bind planetane saman, ei samla oppdragsbok og mellomscener.
+      kapittel, takk frå innbyggjarane og lagra endringar i stadene. Signalboka bind dei tolv oppdraga
+      saman med spor frå fire stader, illustrerte overleveringar med valfri opplesing og eit brev
+      som barnet kan sende tilbake til postraketten. Gamle profilar får med alle fullførte oppdrag.
 - [x] **6. Musikk og lydar.** Eigen musikk for kvart område, lydar for det barnet trykkjer på, stemmer til
       figurane og innstilling for musikk av/på.
       *Gjort:* sju melodiar laga i kode, sus, steg, boing, pip og glitter, demping under opplesing og
@@ -101,7 +102,8 @@ illustrert med figurar og oppdrag, og musikk – på både mobil og nettbrett.
 ## Seinare
 
 - Rakettverkstad: stjerner låser opp delar og fargar til raketten.
-- Meir matte: tallinje, måling, vekedagar og månader, tal til 1000.
+- Meir matte med tallinje, måling og tal til 1000.
+- [x] Vekedagar, månader og datoar ved månadsskiftet i Kalenderen.
 - Dagleg skjermtidgrense styrt av foreldra.
 - Test på fysisk nettbrett: lyd, tale, emoji og skriving med finger.
 
@@ -123,7 +125,7 @@ illustrert med figurar og oppdrag, og musikk – på både mobil og nettbrett.
 - [ ] Kontroll på fysisk nettbrett.
 
 Dette er nye læringsnivå med romforteljingar. Innbyggjaroppdraga med varige endringar i stadene
-vart lagde til lokalt 8. oktober. Ei samla oppdragsbok og mellomscener står framleis att.
+vart lagde til lokalt 8. oktober. Signalboka samlar desse oppdraga i éi reise.
 - [x] Aktiv utsending etter kvar oppgåve: animert romskip, lyshale, landingsglitter, lyd og lys i
       basen for kvar levering. Barnet styrer tempoet; forklaringar blir også viste ved rett svar.
       Kontrollert med stor skrift, begge målformer og avslåtte animasjonar.

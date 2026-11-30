@@ -171,7 +171,7 @@ private fun ClockRound(vm: KometViewModel, level: ClockLevel, seed: Long, scroll
             Txt("${setClock.nn}. ${digital.nn}", "${setClock.nb}. ${digital.nb}")
         } else title
 
-        LaunchedEffect(task) { if (answer == ClockAnswer.WAITING) vm.say(speakingPrompt) }
+        LaunchedEffect(task) { if (vm.settings.autoRead && answer == ClockAnswer.WAITING) vm.say(speakingPrompt) }
 
         fun submit(time: ClockTime) {
             if (answer != ClockAnswer.WAITING) return

@@ -14,10 +14,14 @@ import app.komet.audio.MusicTheme
 import app.komet.audio.Sfx
 import app.komet.audio.SoundFx
 import app.komet.audio.Speaker
-import app.komet.data.StateStore
+import app.komet.GameStorage
+import app.komet.KometApplication
 import app.komet.domain.Answer
 import app.komet.domain.ActiveRound
 import app.komet.domain.Adventures
+import app.komet.domain.LetterStamp
+import app.komet.domain.LanternBookmark
+import app.komet.domain.SignalBook
 import app.komet.domain.AppState
 import app.komet.domain.Curriculum
 import app.komet.domain.HeroLook
@@ -41,24 +45,21 @@ import app.komet.update.AppUpdater
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
 import java.time.LocalDate
 import java.util.UUID
-import java.util.concurrent.Executors
 import kotlin.random.Random
 
-class KometViewModel(application: Application) : AndroidViewModel(application) {
+class KometViewModel internal constructor(application: Application, private val game: GameStorage) : AndroidViewModel(application) {
+    constructor(application: Application) : this(application, (application as KometApplication).game)
 
-    private val store = StateStore(File(application.filesDir, "komet.json"))
-    private val saver = Executors.newSingleThreadExecutor()
+    private var selectedProfileId by mutableStateOf(game.state.activeProfile?.id)
 
     val speaker = Speaker(application)
     private val sounds = SoundFx(application)
     private val music = MusicPlayer(application.cacheDir)
     val updater = AppUpdater(application, viewModelScope)
 
-    var state by mutableStateOf(store.load())
-        private set
+    val state: AppState get() = game.state
 
     val stack = mutableStateListOf<Screen>()
     var exploreSubject by mutableStateOf<Subject?>(null)
@@ -85,7 +86,7 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         applySettings()
     }
 
-    val profile: Profile? get() = state.activeProfile
+    val profile: Profile? get() = state.profiles.firstOrNull { it.id == selectedProfileId }
     val settings: Settings get() = state.settings
     val screen: Screen get() = stack.last()
     val parkedPlanet: SolarDestination
@@ -99,9 +100,12 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
 
     // ── State ──────────────────────────────────────────────────────────────────────────────────
 
-    private fun commit(next: AppState) {
-        state = next
-        saver.execute { runCatching { store.save(next) } }
+    private fun commit(next: AppState) = game.commit(next)
+
+    fun restoreProfileIfMissing() {
+        if (profile != null) return
+        selectedProfileId = state.activeProfile?.id
+        goHome()
     }
 
     fun updateSettings(transform: (Settings) -> Settings) {
@@ -114,7 +118,7 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         commit(state.withProfile(transform(current)))
     }
 
-    private fun applySettings() {
+    fun applySettings() {
         sounds.enabled = state.settings.sound
         music.enabled = state.settings.music
         speaker.rate = if (state.settings.slowSpeech) 0.82f else 1.0f
@@ -127,10 +131,11 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
     fun onScreenShown(target: Screen) {
         music.setQuiet(target == Screen.Play)
         val theme = when (target) {
-            Screen.Onboarding, Screen.AddProfile, Screen.Home, Screen.SolarOverview, Screen.Explore, is Screen.Topic -> MusicTheme.MAP
+            Screen.Onboarding, Screen.AddProfile, Screen.Home, Screen.SolarOverview, is Screen.SignalBook, Screen.Explore, is Screen.Topic -> MusicTheme.MAP
             is Screen.SolarWorld -> target.destination.trail?.let(::musicFor) ?: MusicTheme.SPACE
             is Screen.World -> musicFor(target.subject)
             Screen.ClockWorkshop -> musicFor(Subject.MATH)
+            Screen.LanternBook -> musicFor(Subject.READING)
             is Screen.Workshop -> musicFor(target.kind.subject)
             is Screen.Adventure -> musicFor(target.subject)
             Screen.Play -> round?.let { musicFor(it.skill.subject) }
@@ -148,10 +153,15 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         Subject.SPACE -> MusicTheme.SPACE
     }
 
-    fun onForeground() = music.resume()
+    fun onForeground() {
+        music.resume()
+        race?.let(::runRaceClock)
+    }
 
     /** Nothing should keep playing or talking from a pocket or a closed tablet cover. */
     fun onBackground() {
+        raceJob?.cancel()
+        raceJob = null
         speaker.stop()
         music.pause()
     }
@@ -194,6 +204,11 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
 
     fun leaveResult() {
         result?.adventureCompleted?.let { quest ->
+            if (resultOrigin is Screen.SignalBook) {
+                back()
+                replaceTop(Screen.SignalBook(quest.subject))
+                return
+            }
             speaker.stop()
             val index = stack.indexOfLast { it is Screen.Adventure && it.subject == quest.subject }
             if (index >= 0) {
@@ -228,6 +243,7 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
             letterCase = letterCase,
             createdAt = System.currentTimeMillis(),
         )
+        selectedProfileId = profile.id
         commit(state.copy(profiles = state.profiles + profile, activeProfileId = profile.id))
         goHome()
     }
@@ -276,7 +292,8 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
 
     fun switchProfile(id: String) {
         if (state.profiles.none { it.id == id }) return
-        if (state.activeProfileId != id) exploreSubject = null
+        if (selectedProfileId != id) exploreSubject = null
+        selectedProfileId = id
         commit(state.copy(activeProfileId = id))
     }
 
@@ -285,7 +302,7 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         val remaining = state.profiles.filterNot { it.id == id }
         val active = if (state.activeProfileId == id) remaining.firstOrNull()?.id else state.activeProfileId
         commit(state.copy(profiles = remaining, activeProfileId = active))
-        if (remaining.isEmpty()) goHome()
+        if (selectedProfileId == id) restoreProfileIfMissing()
     }
 
     fun resetProgress(id: String) = updateProfile(id) {
@@ -294,7 +311,8 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
             skills = emptyMap(), totalStars = 0, streak = 0, lastGoalDay = -1L, days = emptyMap(),
             raceBest = emptyMap(), lastSubject = null, seenCards = 0,
             nuggets = Wallet.WELCOME, collectedNuggets = emptySet(),
-            adventures = emptySet(), activeRound = null,
+            adventures = emptySet(), activeRound = null, signalReply = null,
+            lanternBookmark = LanternBookmark(), nextWorkshopMission = emptyMap(),
         )
     }
 
@@ -319,6 +337,20 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         get() = state.settings.speech && speaker.status != Speaker.Status.UNAVAILABLE && speaker.status != Speaker.Status.MISSING_NORWEGIAN
 
     // ── Rounds ─────────────────────────────────────────────────────────────────────────────────
+
+    fun sendSignalReply(stamp: LetterStamp) {
+        val player = profile ?: return
+        val updated = SignalBook.reply(player, stamp)
+        if (updated === player) return
+        commit(state.withProfile(updated))
+        sounds.play(Sfx.STAR)
+    }
+
+    fun saveLanternBookmark(readerId: String, expected: LanternBookmark, next: LanternBookmark) {
+        val reader = profile ?: return
+        if (reader.id != readerId || screen != Screen.LanternBook || reader.lanternBookmark != expected || expected == next) return
+        updateProfile(reader.id) { it.copy(lanternBookmark = next) }
+    }
 
     fun startAdventure(subject: Subject) {
         val player = profile ?: return
@@ -368,12 +400,11 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         val restored = RoundState(skill, Curriculum.round(skill, context, count = active.total),
             startIndex = active.done.coerceAtMost(active.total - 1), startFirstTry = active.firstTry, adventureId = active.adventureId)
         round = restored
+        if (screen == Screen.Result || screen == Screen.Play) replaceTop(Screen.Play) else open(Screen.Play)
         if (active.done == active.total) {
             // The last answer was saved, but the delivery/result was interrupted. Do not count it twice.
             finishRound(restored)
-            return
         }
-        if (screen == Screen.Result || screen == Screen.Play) replaceTop(Screen.Play) else open(Screen.Play)
     }
 
     fun toggleFavorite(skillId: String) {
@@ -484,7 +515,11 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
             trackRound = !current.isReview,
             adventureId = current.adventureId,
         )
-        commit(state.withProfile(updated))
+        if (current.isLast && current.adventureId == null) {
+            current.completedResult = settleRound(current, updated)
+        } else {
+            commit(state.withProfile(updated))
+        }
     }
 
     private fun markMiss(current: RoundState, target: Int) {
@@ -520,14 +555,17 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun finishRound(current: RoundState) {
         val player = profile ?: return
+        result = current.completedResult ?: settleRound(current, player)
+        round = null
+        replaceTop(Screen.Result)
+        sounds.play(Sfx.COMPLETE)
+    }
+
+    private fun settleRound(current: RoundState, player: Profile): ResultInfo {
         if (current.isReview) {
             val outcome = Progression.applyReview(player, current.firstTry, current.questions.size, today, state.settings.dailyGoal)
             commit(state.withProfile(outcome.profile))
-            result = ResultInfo(outcome = outcome, skill = current.skill, raceMode = null, next = null)
-            round = null
-            replaceTop(Screen.Result)
-            sounds.play(Sfx.COMPLETE)
-            return
+            return ResultInfo(outcome = outcome, skill = current.skill, raceMode = null, next = null)
         }
         val seconds = ((System.currentTimeMillis() - current.startedAt) / 1000).toInt()
         val outcome = Progression.applyRound(
@@ -546,7 +584,7 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         val finalOutcome = outcome.copy(profile = adventureProfile)
         val planetMission = SolarDestination.forSkill(current.skill)?.missionId == current.skill.id
         commit(state.withProfile(adventureProfile))
-        result = ResultInfo(
+        return ResultInfo(
             outcome = finalOutcome,
             skill = current.skill,
             raceMode = null,
@@ -554,9 +592,6 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
             adventureCompleted = finishedQuest,
             newStamp = SolarDestination.entries.firstOrNull { it.missionId == current.skill.id && player.stars(it.missionId) == 0 && adventureProfile.stars(it.missionId) > 0 },
         )
-        round = null
-        replaceTop(Screen.Result)
-        sounds.play(Sfx.COMPLETE)
     }
 
     // ── Rakettløp ──────────────────────────────────────────────────────────────────────────────
@@ -566,17 +601,23 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         val current = RaceState(mode)
         race = current
         if (screen == Screen.Result) replaceTop(Screen.Race) else open(Screen.Race)
+        runRaceClock(current)
+    }
+
+    private fun runRaceClock(current: RaceState) {
+        if (raceJob?.isActive == true || current.phase == RacePhase.DONE) return
         raceJob = viewModelScope.launch {
-            for (count in 3 downTo 1) {
-                current.countdown = count
+            while (current.countdown > 0) {
                 sounds.play(Sfx.TICK)
                 delay(800)
+                current.countdown--
             }
-            current.countdown = 0
-            current.phase = RacePhase.RUNNING
-            sounds.play(Sfx.GO)
-            say(current.question.speech)
-            val end = SystemClock.elapsedRealtime() + RaceState.DURATION_MS
+            if (current.phase == RacePhase.COUNTDOWN) {
+                current.phase = RacePhase.RUNNING
+                sounds.play(Sfx.GO)
+                if (settings.autoRead) say(current.question.speech)
+            }
+            val end = SystemClock.elapsedRealtime() + current.remainingMs
             while (true) {
                 val remaining = end - SystemClock.elapsedRealtime()
                 current.remainingMs = remaining.coerceAtLeast(0)
@@ -620,7 +661,7 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
             mode = current.mode,
             score = current.score,
             answered = current.answered,
-            seconds = ((System.currentTimeMillis() - current.startedAt) / 1000).toInt(),
+            seconds = ((RaceState.DURATION_MS - current.remainingMs) / 1000).toInt(),
             today = today,
             dailyGoal = state.settings.dailyGoal,
         )
@@ -695,6 +736,8 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
             "adventure_reading" -> { goHome(); open(Screen.World(Subject.READING)); open(Screen.Adventure(Subject.READING)) }
             "adventure_english" -> { goHome(); open(Screen.World(Subject.ENGLISH)); open(Screen.Adventure(Subject.ENGLISH)) }
             "adventure_space" -> { goHome(); open(Screen.World(Subject.SPACE)); open(Screen.Adventure(Subject.SPACE)) }
+            "signalbook" -> { goHome(); open(Screen.SignalBook()) }
+            "lanternbook" -> { goHome(); open(Screen.LanternBook) }
         }
         skill?.let(Curriculum::skill)?.let {
             goHome()
@@ -742,6 +785,5 @@ class KometViewModel(application: Application) : AndroidViewModel(application) {
         speaker.shutdown()
         sounds.release()
         music.release()
-        saver.shutdown()
     }
 }

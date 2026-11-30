@@ -5,6 +5,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -99,30 +103,20 @@ fun ChoiceGrid(
 
 @Composable
 fun OptionButton(option: Option, look: OptionLook, onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
-    val (face, edge) = when (look) {
-        OptionLook.NORMAL, OptionLook.FADED -> K.Key to K.KeyEdge
-        OptionLook.WRONG -> Color(0xFFFFE3E3) to Color(0xFFE9A9A9)
-        OptionLook.CORRECT -> K.Good to K.GoodDeep
+    val ink = when (look) {
+        OptionLook.NORMAL -> K.Text
+        OptionLook.CORRECT -> K.GoodTop
+        OptionLook.WRONG -> K.RaceTop
+        OptionLook.FADED -> K.Faint
     }
-    val minHeight = when (option) {
-        is Option.Picture -> 118.dp
-        is Option.Clock -> 128.dp
-        is Option.Shape -> 104.dp
-        else -> 96.dp
-    }
-    PressSurface(
-        onClick = onClick,
-        modifier = modifier
-            .heightIn(min = minHeight)
-            .alpha(if (look == OptionLook.FADED) 0.45f else 1f),
-        face = face,
-        edge = edge,
-        enabled = enabled || look != OptionLook.NORMAL,
-        tapSound = false,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-    ) {
-        val ink = if (look == OptionLook.CORRECT) Color.White else if (look == OptionLook.WRONG) K.BadDeep else K.Ink
-        OptionContent(option, ink)
+    Column(modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 8.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center) {
+            OptionContent(option, ink)
+        }
+        HorizontalDivider(color = ink.copy(alpha = if (look == OptionLook.NORMAL) .34f else .8f),
+            thickness = if (look == OptionLook.CORRECT) 3.dp else 1.dp)
     }
 }
 
@@ -234,9 +228,14 @@ fun Keypad(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     shakeCount: Int = 0,
+    compactLandscape: Boolean = false,
 ) {
-    val rows = listOf(listOf(1, 2, 3), listOf(4, 5, 6), listOf(7, 8, 9), listOf(-1, 0, -2))
-    Column(modifier.shake(shakeCount, true), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val rows = if (compactLandscape) listOf(listOf(1, 2, 3, -1), listOf(4, 5, 6, 0), listOf(7, 8, 9, -2))
+        else listOf(listOf(1, 2, 3), listOf(4, 5, 6), listOf(7, 8, 9), listOf(-1, 0, -2))
+    val feedback = LocalFeedback.current
+    Column(modifier.shake(shakeCount, true).clip(RoundedCornerShape(24.dp))
+        .background(K.SpaceTop.copy(alpha = .75f)).padding(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { key ->
@@ -263,14 +262,12 @@ fun Keypad(
                             description = S.confirm.str(),
                             contentPadding = PaddingValues(6.dp),
                         ) { Icon(KometIcons.Check, contentDescription = null, tint = K.Ink, modifier = Modifier.size(34.dp)) }
-                        else -> PressSurface(
-                            onClick = { onDigit(key) },
-                            modifier = keyModifier,
-                            face = K.Key,
-                            edge = K.KeyEdge,
-                            enabled = enabled,
-                            contentPadding = PaddingValues(6.dp),
-                        ) { Text(key.toString(), color = K.Ink, fontSize = fixedSp(34.dp), fontWeight = FontWeight.Black) }
+                        else -> Box(keyModifier.clickable(enabled = enabled, role = Role.Button) {
+                            feedback.tap()
+                            onDigit(key)
+                        }, contentAlignment = Alignment.Center) {
+                            Text(key.toString(), color = K.Text, fontSize = fixedSp(31.dp), fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }

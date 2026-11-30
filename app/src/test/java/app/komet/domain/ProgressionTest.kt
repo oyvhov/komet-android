@@ -8,6 +8,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProgressionTest {
+    @Test fun unattendedRaceLeavesDailyGoalAndRewardsAlone() {
+        val player = profile()
+        val outcome = Progression.applyRace(player, RaceMode.ADD10, 0, 0, 60, 5, 1)
+        assertEquals(player, outcome.profile)
+        assertEquals(0, outcome.nuggets)
+        assertFalse(outcome.goalReachedNow)
+    }
+
 
     private fun profile(grade: Int = 1) = Profile(id = "p", name = "Test", avatar = 0, grade = grade)
 

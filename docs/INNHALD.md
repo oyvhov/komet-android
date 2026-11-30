@@ -1,6 +1,6 @@
 # Innhald i Komet
 
-147 nivå fordelte på 27 kapittel i fire fag: matte, norsk, engelsk og verdsrommet med geografi. Mange nivå lagar nye tal og kombinasjonar kvar runde, medan fakta og ord kjem frå innhaldsbankar. Ei runde er vanlegvis 8 oppgåver (kortare for tekstar,
+150 nivå fordelte på 28 kapittel i matte, norsk, engelsk og verdsrommet med geografi. Mange nivå lagar nye tal og kombinasjonar kvar runde, medan fakta og ord kjem frå innhaldsbankar. Ei runde er vanlegvis 8 oppgåver (kortare for tekstar,
 ordbygging, skriving og små emne). Kvart svar blir lagra med ein gong, og ein avbroten runde kan haldast
 fram frå heimeskjermen.
 
@@ -23,10 +23,10 @@ Frå passet kan barnet òg starte **Planetjakt**, der det brukar ledetrådar fr�
 | --- | --- |
 | Merkur | Tal, pluss og skriv tal |
 | Venus | Pizzaverkstaden, minus, pluss og minus, tekstoppgåver |
-| Jorda | Geografi, norsk, sola og månen |
+| Jorda | Lyset i sivet, geografi, norsk, sola og månen |
 | Mars | Marsruta, former, gonge og dele, romoppdrag |
 | Jupiter | Engelsk |
-| Saturn | Klokkeverkstaden, klokka og pengar |
+| Saturn | Klokkeverkstaden, klokka, pengar og kalenderen |
 | Uranus | Stjerneposten, planetane og romfart |
 | Neptun | Stjernehimmelen |
 
@@ -40,9 +40,16 @@ Planetnamn, rekkjefølgje og kjenneteikn er følgde opp mot [NASA si planetovers
 
 **Stjerneposten** har ti oppdrag på Uranus og under Norsk i Alle oppgåver. Gamle pakkelappar viser kva orda i eit romspråk tyder. Barnet pakkar ei bestilling eller skriv ei melding til Bolt. Etter dei to innføringsoppdraga må barnet kombinere ord frå ulike lappar.
 
+**Lyset i sivet** er ei illustrert lesebok på Jorda og under Norsk i Alle oppgåver. Barnet les tre
+korte sider om Mira, Bolt og ein lyktbåt på avvegar. På kvar side vel lesaren kva som skjer vidare
+ut frå straumen i bekken, eit blad framfor lykta eller ein krok på ei grein. Lyspæra strekar under
+setninga der sporet ligg. Etter to forsøk viser boka framhaldet og kva i forteljinga som forklarer det.
+Høgtlesing, målform og bokstavstorleik følgjer innstillingane. Kvar profil har sitt eige bokmerke,
+og ei ferdig bok kan lesast om att.
+
 Verkstadene hugsar neste oppdrag for kvar profil.
 
-## Matte (64 nivå)
+## Matte (67 nivå)
 
 ### Tal
 | Id | Nivå | Kl. | Oppgåve |
@@ -150,6 +157,16 @@ Dei brukar vanleg framgang, stjerner, favorittar og lagring av avbrotne rundar.
 | `m_mission_code10` | Koden med to siffer | 2 | Tiarar og einarar til 99 før hundrarar |
 | `m_mission_packs` | Pakk proviant | 3 | Gonge og pluss: fulle esker og lause matpakkar |
 | `m_mission_code` | Den hemmelege koden | 3 | Bygg tal til 999 av hundrarar, tiarar og einarar |
+
+### Kalenderen
+
+På Talplaneten, Saturn og under **Alle oppgåver → Matte → Kalenderen** kan barnet øve på kva som kjem før og etter. Veka held fram frå sundag til måndag og året frå desember til januar. I reiseoppgåva vel barnet landingsdato direkte på ei datorekkje. Avreisa er merkt med ein rakett, og månadsskifte og skotår følgjer kalenderen.
+
+| Id | Nivå | Kl. | Oppgåve |
+| --- | --- | --- | --- |
+| `m_weekdays` | Vekedagane | 1 | Finn dagen rett før eller etter ein vekedag. |
+| `m_months` | Månadene | 2 | Finn månaden rett før eller etter ein månad. |
+| `m_landing_date` | Landingsdatoen | 3 | Tel to til fire dagar frå datoen Bolt lettar, også over eit månads- eller årsskifte. |
 
 ## Norsk (31 nivå)
 
@@ -286,6 +303,14 @@ Verdskartet brukar kystlinjer frå [Natural Earth, 1:110m Land](https://www.natu
 | `s_visit_neptun` | Neptun | 0 | Namn, plassen frå sola og eit kjenneteikn |
 
 ## Eventyr med innbyggjarane
+
+**Signalboka** på stjernekartet byrjar med at Bolt ser tre svake blink i mørkret. Pip svarar med fyret,
+Mira les bokstavane, Rio lyttar gjennom blomane, og Vega finn avsendaren med teleskopet. Trykk på ein
+ven for å sjå staden og lese det siste sporet. Oppdragsknappen opnar oppgåva direkte. Boka føreslår
+ein tur til kvar planet for kvart nytt spor og hentar fram eit avbrote eventyroppdrag fyrst.
+
+Etter alle tolv oppdraga kjem eit brev frå ein liten postrakett. Barnet kan sende ei stjerne eller
+eit hjarte tilbake. Frimerket blir verande i boka til spelaren. Oppdrag frå eldre utgåver tel også.
 
 Dei fire fagstiane har kvar sin innbyggjar med tre samanhengande oppdrag. Opne **Fagstien**, og trykk
 på innbyggjaren eller **Hjelp …** for å besøkje staden. Kvart oppdrag har fem oppgåver frå dei eksisterande,

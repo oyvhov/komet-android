@@ -180,6 +180,7 @@ private fun PlanetTopics(vm: KometViewModel, destination: SolarDestination) {
     if (destination == SolarDestination.SATURN) {
         ClockWorkshopButton({ vm.open(Screen.ClockWorkshop) }, Modifier.fillMaxWidth())
     }
+    if (destination == SolarDestination.EARTH) LanternBookButton(vm)
     app.komet.domain.DiscoveryWorkshop.entries.filter { it.planet == destination }.forEach {
         app.komet.ui.screens.DiscoveryButton(vm, it)
     }

@@ -103,6 +103,8 @@ adb shell am start -f 0x20000000 -n app.komet.debug/app.komet.MainActivity --es 
 | `--es screen geography` | Opnar jordatlaset på trinnet til spelaren |
 | `--es screen solar_<id>` | Opnar ein planet på solsystemkartet, t.d. `solar_saturn` |
 | `--es screen overview` | Opnar Kartoversikt |
+| `--es screen signalbook` | Opnar Signalboka med spora og brevsvara til prøveprofilen |
+| `--es screen lanternbook` | Opnar «Lyset i sivet» ved bokmerket til prøveprofilen |
 | `--es screen adventure_math\|adventure_reading\|adventure_english\|adventure_space` | Opnar innbyggjaren sitt eventyr på vald planet |
 | `--ei solve <n>` | Svarar rett på dei neste n oppgåvene |
 | `--ei miss <n>` | Bommar n gonger på gjeldande oppgåve |

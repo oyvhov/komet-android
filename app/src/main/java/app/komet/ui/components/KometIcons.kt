@@ -47,6 +47,17 @@ object KometIcons {
         moveTo(17.5f, 6.5f); lineTo(6.5f, 17.5f)
     }
 
+    val Book = icon("Book") {
+        moveTo(12f, 6f)
+        quadTo(7f, 3f, 2f, 5f)
+        lineTo(2f, 18f)
+        quadTo(7f, 16f, 12f, 19f)
+        quadTo(17f, 16f, 22f, 18f)
+        lineTo(22f, 5f)
+        quadTo(17f, 3f, 12f, 6f)
+        lineTo(12f, 19f)
+    }
+
     val Back = icon("Back") {
         moveTo(15f, 5f); lineTo(8f, 12f); lineTo(15f, 19f)
     }

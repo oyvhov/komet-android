@@ -233,6 +233,8 @@ object Progression {
         today: Long,
         dailyGoal: Int,
     ): RoundOutcome {
+        if (answered == 0) return RoundOutcome(profile, 0, 0, 0, emptyList(), null, false,
+            previousBest = profile.raceBest[mode] ?: 0)
         val previous = profile.raceBest[mode] ?: 0
         val record = score > previous
         val stars = raceStars(score)

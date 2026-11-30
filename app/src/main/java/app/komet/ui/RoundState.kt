@@ -22,6 +22,8 @@ sealed interface Screen {
     data class SolarWorld(val destination: SolarDestination) : Screen
     data class World(val subject: Subject) : Screen
     data class Adventure(val subject: Subject, val celebrationId: String? = null) : Screen
+    data class SignalBook(val lastSignal: Subject? = null) : Screen
+    data object LanternBook : Screen
     data object Play : Screen
     data object Result : Screen
     data object Collection : Screen
@@ -52,6 +54,8 @@ class RoundState(
     val sources: List<Skill>? = null,
     val adventureId: String? = null,
 ) {
+    var completedResult: ResultInfo? = null
+        internal set
     var index by mutableIntStateOf(startIndex)
     var phase by mutableStateOf(Phase.ANSWERING)
     /** Misses on the current task. */
@@ -103,7 +107,6 @@ class RaceState(val mode: RaceMode, private val random: Random = Random(System.n
     var shakeCount by mutableIntStateOf(0)
     var shakeTarget by mutableIntStateOf(-1)
     var correctCount by mutableIntStateOf(0)
-    val startedAt: Long = System.currentTimeMillis()
 
     fun nextQuestion() {
         var candidate = mode.question(random)

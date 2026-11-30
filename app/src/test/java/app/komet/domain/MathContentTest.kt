@@ -1,5 +1,10 @@
 package app.komet.domain
 
+import java.time.LocalDate
+import java.time.Month
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -131,6 +136,74 @@ class MathContentTest {
             val label = QuestionChecks.correctLabel(q.answer)!!
             if (clock.minute == 15) assertEquals("kvart over ${clock.hour}", label) else assertEquals("kvart på ${clock.hour % 12 + 1}", label)
         }
+    }
+
+    @Test
+    fun `every weekday and month has the right neighbour in both directions and written standards`() {
+        val dayNames = listOf(
+            txt("måndag", "mandag"), txt("tysdag", "tirsdag"), txt("onsdag"), txt("torsdag"),
+            txt("fredag"), txt("laurdag", "lørdag"), txt("sundag", "søndag"),
+        )
+        val norwegian = Locale.forLanguageTag("nb-NO")
+        val monthNames = Month.values().map { txt(it.getDisplayName(TextStyle.FULL, norwegian)) }
+        for ((level, cycle) in listOf("m_weekdays" to dayNames, "m_months" to monthNames)) {
+            val seen = mutableSetOf<Pair<Txt, String>>()
+            for (q in questions(level)) {
+                val start = (q.visual as Visual.Glyph).text
+                val index = cycle.indexOf(start)
+                assertTrue("Unknown start $start", index >= 0)
+                val direction = q.prompt.nn.substringAfterLast(' ').removeSuffix("?")
+                val target = when (direction) {
+                    "før" -> (cycle + cycle)[index + cycle.size - 1]
+                    "etter" -> (cycle + cycle)[index + 1]
+                    else -> error("Unknown direction in ${q.prompt}")
+                }
+                val choices = q.answer as Answer.Choice
+                assertEquals(target, (choices.options[choices.correct] as Option.Label).text)
+                assertTrue(q.prompt.nb.endsWith("$direction?"))
+                for (language in Maalform.entries) {
+                    assertTrue(q.speech.get(language).endsWith("$direction ${start.get(language)}?"))
+                }
+                seen += start to direction
+            }
+            assertEquals(level, cycle.size * 2, seen.size)
+        }
+    }
+
+    @Test
+    fun `landing dates follow the journey even across February and New Year`() {
+        val norwegian = Locale.forLanguageTag("nb-NO")
+        val dateFormat = DateTimeFormatter.ofPattern("d. MMMM", norwegian)
+        val monthsByName = Month.values().associateBy { it.getDisplayName(TextStyle.FULL, norwegian) }
+        val storyPattern = Regex("""Bolt (?:lettar|letter) (\d+)\. (\w+) (\d{4})\. Han (?:landar|lander) (\d+) (?:dagar seinare|dager senere)\. (\w+) har (\d+) (?:dagar|dager) det året\.""")
+        val februaryRollovers = mutableSetOf<Int>()
+        var newYear = false
+        var withinMonth = false
+        for (q in questions("m_landing_date", 800)) {
+            val story = (q.visual as Visual.Story).text
+            val choices = q.answer as Answer.Choice
+            for (language in Maalform.entries) {
+                val text = story.get(language)
+                val (date, month, year, days, lengthMonth, length) = requireNotNull(storyPattern.matchEntire(text)) { text }.destructured
+                assertEquals(month, lengthMonth.lowercase(norwegian))
+                val start = LocalDate.of(year.toInt(), monthsByName.getValue(month), date.toInt())
+                val trip = requireNotNull(q.landingTrip)
+                assertEquals(start, trip.departure)
+                assertEquals(days.toInt(), trip.days)
+                choices.options.forEachIndexed { i, option ->
+                    assertEquals(start.plusDays(1L + i).format(dateFormat), (option as Option.Label).text.get(language))
+                }
+                assertEquals(start.lengthOfMonth(), length.toInt())
+                val expected = start.plusDays(days.toLong())
+                assertEquals(text, expected.format(dateFormat), (choices.options[choices.correct] as Option.Label).text.get(language))
+                assertEquals("$text ${q.prompt.get(language)}", q.speech.get(language))
+                if (start.month == Month.FEBRUARY && expected.month == Month.MARCH) februaryRollovers += start.lengthOfMonth()
+                if (start.year != expected.year) newYear = true
+                if (start.month == expected.month) withinMonth = true
+            }
+        }
+        assertEquals(setOf(28, 29), februaryRollovers)
+        assertTrue(newYear && withinMonth)
     }
 
     @Test

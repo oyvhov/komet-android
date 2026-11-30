@@ -179,8 +179,9 @@ fun StarMapScreen(vm: KometViewModel) {
 
 @Composable
 private fun MapActions(vm: KometViewModel) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+    Row(Modifier.fillMaxWidth().background(Color(0xC218293C), CircleShape).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         MapAction(Txt("Kartoversikt"), KometIcons.Compass, Modifier.weight(1f)) { vm.open(Screen.SolarOverview) }
+        MapAction(app.komet.domain.SignalBook.title, KometIcons.Book, Modifier.weight(1f)) { vm.open(Screen.SignalBook()) }
         MapAction(Txt("Alle oppgåver", "Alle oppgaver"), KometIcons.Cards, Modifier.weight(1f)) { vm.open(Screen.Explore) }
     }
 }
@@ -191,8 +192,7 @@ private fun MapAction(label: Txt, icon: ImageVector, modifier: Modifier, onClick
     Box(modifier.heightIn(min = 64.dp).clickable(role = Role.Button) { feedback.tap(); onClick() },
         contentAlignment = Alignment.Center) {
         Row(
-            Modifier.fillMaxWidth().background(Color(0xB41B293C), CircleShape)
-                .border(1.dp, Color(0x457E99B4), CircleShape).padding(horizontal = 9.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {

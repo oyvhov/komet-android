@@ -67,6 +67,9 @@ fun AdventureScreen(vm: KometViewModel, destination: Screen.Adventure) {
                     (if (profile.activeRound?.adventureId == quest.id) S.adventureContinue else S.adventureStart).str(),
                     onClick = { vm.startAdventure(subject) }, icon = KometIcons.Play, modifier = Modifier.fillMaxWidth(),
                 )
+            } else {
+                BigButton(app.komet.domain.SignalBook.title.str(), onClick = { vm.open(Screen.SignalBook(subject)) },
+                    icon = KometIcons.Book, modifier = Modifier.fillMaxWidth())
             }
             if (vm.speechAvailable) {
                 BigButton(S.readAloud.str(), onClick = { vm.say(speech) }, icon = KometIcons.Speaker,

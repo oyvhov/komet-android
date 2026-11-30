@@ -13,6 +13,7 @@ enum class Topic(val subject: Subject, val title: Txt, val icon: String) {
     WORD_PROBLEMS(Subject.MATH, txt("Tekstoppgåver", "Tekstoppgaver"), "📝"),
     SHAPES(Subject.MATH, txt("Former og mønster"), "🔷"),
     CLOCK(Subject.MATH, txt("Klokka"), "🕒"),
+    CALENDAR(Subject.MATH, txt("Kalenderen"), "📅"),
     MONEY(Subject.MATH, txt("Pengar", "Penger"), "🪙"),
     TIMES(Subject.MATH, txt("Gonge og dele", "Gange og dele"), "×"),
     WRITE_DIGITS(Subject.MATH, txt("Skriv tal", "Skriv tall"), "✏️"),
@@ -47,6 +48,7 @@ object Topics {
         put(Topic.WORD_PROBLEMS, "m_story10", "m_story20")
         put(Topic.SHAPES, "m_shapes", "m_patterns", "m_corners", "m_numpatterns", "m_shape_names")
         put(Topic.CLOCK, "m_clock_hour", "m_clock_half", "m_clock_quarter")
+        put(Topic.CALENDAR, "m_weekdays", "m_months", "m_landing_date")
         put(Topic.MONEY, "m_coins20", "m_coins100", "m_shop")
         put(Topic.TIMES, "m_groups", "m_times_2_5_10", "m_share", "m_times_1_5", "m_times_all")
         put(Topic.WRITE_DIGITS, "m_write1", "m_write2")

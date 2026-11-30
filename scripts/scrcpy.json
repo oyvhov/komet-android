@@ -1,0 +1,8 @@
+{
+  "name": "Komet",
+  "androidDirectory": ".",
+  "expoPrebuild": false,
+  "gradleUserHome": "C:/JellyBin/.gradle-home",
+  "tempDirectory": "C:/jtmp",
+  "gradleArguments": []
+}

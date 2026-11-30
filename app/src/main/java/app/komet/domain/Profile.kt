@@ -68,6 +68,8 @@ data class Profile(
     /** Finished story chapters; each one leaves a permanent change on its planet. */
     val adventures: Set<String> = emptySet(),
     val nextWorkshopMission: Map<DiscoveryWorkshop, Int> = emptyMap(),
+    val signalReply: LetterStamp? = null,
+    val lanternBookmark: LanternBookmark = LanternBookmark(),
 ) {
     fun stars(skillId: String): Int = skills[skillId]?.bestStars ?: 0
 

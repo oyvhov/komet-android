@@ -3,6 +3,7 @@ package app.komet.ui.screens
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import app.komet.ui.scene.StoryLanding
+import app.komet.ui.scene.LanternBookButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.semantics.Role
+import app.komet.ui.components.LocalFeedback
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -84,6 +89,7 @@ fun ExploreScreen(vm: KometViewModel) {
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (subject == Subject.READING) item(key = "lantern-book") { LanternBookButton(vm) }
                 items(DiscoveryWorkshop.entries.filter { it.subject == subject }, key = { it.name }) {
                     DiscoveryButton(vm, it)
                 }
@@ -243,18 +249,13 @@ internal fun TopicGrid(topics: List<Topic>, tile: @Composable (Topic, Modifier) 
 @Composable
 internal fun TopicTile(topic: Topic, onClick: () -> Unit, modifier: Modifier = Modifier, detail: String? = null, stars: String? = null) {
     val tone = subjectTone(topic.subject)
-    val face = lerp(K.Surface, tone.edge, 0.19f)
+    val feedback = LocalFeedback.current
     val iconShape = RoundedCornerShape(10.dp)
-    PressSurface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = if (detail == null) 66.dp else 88.dp),
-        face = face,
-        edge = K.SpaceTop,
-        top = lerp(K.SurfaceHigh, tone.face, 0.18f),
-        contentAlignment = Alignment.CenterStart,
-        contentPadding = PaddingValues(horizontal = 7.dp, vertical = 7.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier.heightIn(min = if (detail == null) 66.dp else 88.dp)
+        .clickable(role = Role.Button) { feedback.tap(); onClick() }
+        .padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
+        HorizontalDivider(color = tone.accent.copy(alpha = .30f))
+        Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(31.dp)
                     .gloss(lerp(tone.edge, K.SurfaceLow, 0.35f), iconShape, top = tone.face)
@@ -304,16 +305,12 @@ internal fun TopicTile(topic: Topic, onClick: () -> Unit, modifier: Modifier = M
 @Composable
 fun LevelRow(skill: Skill, stars: Int, favorite: Boolean, onPlay: () -> Unit, onFavorite: () -> Unit) {
     val tone = subjectTone(skill.subject)
-    PressSurface(
-        onClick = onPlay,
-        modifier = Modifier.fillMaxWidth(),
-        face = K.Surface,
-        edge = K.SurfaceLow,
-        shape = RoundedCornerShape(24.dp),
-        contentAlignment = Alignment.CenterStart,
-        contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val feedback = LocalFeedback.current
+    Column(Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = K.Line.copy(alpha = .55f))
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { feedback.tap(); onPlay() }
+            .padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LevelMedallion(skill, 60.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 GameText(skill.title.str(), style = MaterialTheme.typography.titleLarge, maxLines = 2)

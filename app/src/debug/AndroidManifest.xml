@@ -1,0 +1,9 @@
+<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- scrcpy: independent tasks on virtual displays; release launch mode is unchanged. -->
+        <activity android:name="app.komet.MainActivity" android:resizeableActivity="true"
+            android:launchMode="standard" android:documentLaunchMode="always"
+            android:screenOrientation="unspecified" tools:replace="android:launchMode,android:screenOrientation">
+        </activity>
+    </application>
+</manifest>

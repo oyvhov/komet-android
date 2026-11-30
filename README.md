@@ -104,3 +104,7 @@ Andika: SIL International, SIL Open Font License 1.1. Logoen byggjer på appen s
 Skjermbileta er frå emulator med ein testprofil og inneheld ikkje ekte persondata.
 
 </details>
+
+## Trådlaus Android-utvikling
+
+Bruk [scrcpy med virtuelle skjermar](docs/SCRCPY.md) på den fysiske telefonen. Skript: `scripts/run-scrcpy.ps1`; profilane er `phone`, `tablet`, `landscape`/`tv` og `multi`.

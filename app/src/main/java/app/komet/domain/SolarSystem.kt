@@ -15,7 +15,7 @@ enum class SolarDestination(
     ),
     MARS("mars", listOf(Topic.SHAPES, Topic.TIMES, Topic.MISSIONS)),
     JUPITER("jupiter", listOf(Topic.EN_PHRASES, Topic.EN_COLOURS_NUMBERS, Topic.EN_WORDS, Topic.EN_SPELL), Subject.ENGLISH),
-    SATURN("saturn", listOf(Topic.CLOCK, Topic.MONEY)),
+    SATURN("saturn", listOf(Topic.CLOCK, Topic.MONEY, Topic.CALENDAR)),
     URANUS("uranus", listOf(Topic.SP_PLANETS, Topic.SP_TRAVEL)),
     NEPTUNE("neptun", listOf(Topic.SP_SKY), Subject.SPACE);
 

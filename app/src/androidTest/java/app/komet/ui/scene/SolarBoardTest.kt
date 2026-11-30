@@ -64,7 +64,7 @@ class SolarBoardTest {
         compose.runOnIdle { assertNull(opened) }
         compose.onNodeWithText(SolarDestination.MERCURY.planet.name.nb).performClick()
 
-        compose.mainClock.advanceTimeBy(650)
+        compose.mainClock.advanceTimeUntil(timeoutMillis = 3_000) { opened != null }
         compose.runOnIdle { assertEquals(SolarDestination.VENUS, opened) }
     }
 

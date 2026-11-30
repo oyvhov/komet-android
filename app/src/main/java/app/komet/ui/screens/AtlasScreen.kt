@@ -155,7 +155,7 @@ internal fun AtlasRound(vm: KometViewModel, round: RoundState, quit: () -> Unit,
                         when (val v = question.visual) {
                             is Visual.Flag -> AtlasFlag(v.country, Modifier.fillMaxWidth(.86f).height(height))
                             is Visual.SeaChart -> SeaChart(v, docked = dock && answered, disabled = round.disabled, onDock = vm::choose)
-                            is Visual.WorldPin -> AtlasMap(v.place)
+                            is Visual.WorldPin -> AtlasMap(v.place, describeTerrain = round.source.id == "g_land_sea")
                             else -> Unit
                         }
                     }

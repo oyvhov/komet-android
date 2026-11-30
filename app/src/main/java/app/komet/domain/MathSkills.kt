@@ -1,5 +1,7 @@
 package app.komet.domain
 
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlin.random.Random
 
 const val MINUS = "−"
@@ -259,6 +261,76 @@ private fun wrap12(hour: Int): Int = ((hour - 1).mod(12)) + 1
 
 private fun hourLabel(hour: Int) = Option.Label(txt("klokka $hour"), GlyphKind.PLAIN)
 
+private val weekdays = listOf(
+    txt("måndag", "mandag"), txt("tysdag", "tirsdag"), txt("onsdag"), txt("torsdag"),
+    txt("fredag"), txt("laurdag", "lørdag"), txt("sundag", "søndag"),
+)
+
+private val months = listOf(
+    "januar", "februar", "mars", "april", "mai", "juni",
+    "juli", "august", "september", "oktober", "november", "desember",
+)
+private val monthLabels = months.map { txt(it) }
+
+private fun calendarNeighbour(random: Random, names: List<Txt>): Question {
+    val index = random.nextInt(names.size)
+    fun at(offset: Int) = names[(index + offset).mod(names.size)]
+    val step = if (random.nextBoolean()) 1 else -1
+    val direction = if (step == 1) "etter" else "før"
+    val start = names[index]
+    val target = at(step)
+    val sequence = listOf(at(-1), start, at(1))
+    return Question(
+        key = "${start.nn}-$direction",
+        prompt = txt("Kva kjem rett $direction?", "Hva kommer rett $direction?"),
+        visual = Visual.Glyph(start, GlyphKind.WORD),
+        answer = choiceOf(target, listOf(at(-step), at(2 * step)), random) { Option.Label(it, GlyphKind.WORD) },
+        speech = txt("Kva kjem rett $direction ${start.nn}?", "Hva kommer rett $direction ${start.nb}?"),
+        hint = Visual.Story(txt(sequence.joinToString(" → ") { it.nn }, sequence.joinToString(" → ") { it.nb })),
+        explanation = capital(target) + txt(" kjem rett $direction ", " kommer rett $direction ") + start + txt("."),
+    )
+}
+
+data class LandingTrip(val departure: LocalDate, val days: Int) {
+    fun dateAfter(offset: Int): LocalDate = departure.plusDays(offset.toLong())
+    fun weekday(offset: Int): Txt = weekdays[dateAfter(offset).dayOfWeek.value - 1]
+    fun label(offset: Int): String = dateLabel(dateAfter(offset))
+    fun month(offset: Int): String = months[dateAfter(offset).monthValue - 1]
+}
+
+private fun dateLabel(date: LocalDate) = "${date.dayOfMonth}. ${months[date.monthValue - 1]}"
+
+private fun landingDate(random: Random): Question {
+    val month = YearMonth.of(random.between(2027, 2028), random.between(1, 12))
+    val length = month.lengthOfMonth()
+    val start = month.atDay(random.between(length - 3, length))
+    val days = random.between(2, 4)
+    val departure = dateLabel(start)
+    val monthName = months[start.monthValue - 1].replaceFirstChar { it.uppercaseChar() }
+    val story = txt(
+        "Bolt lettar $departure ${start.year}. Han landar $days dagar seinare. $monthName har $length dagar det året.",
+        "Bolt letter $departure ${start.year}. Han lander $days dager senere. $monthName har $length dager det året.",
+    )
+    val prompt = txt("Kva dato landar Bolt?", "Hvilken dato lander Bolt?")
+    val firstDay = dateLabel(start.plusDays(1))
+    val counted = (1..days).joinToString(", ") { dateLabel(start.plusDays(it.toLong())) }
+    return Question(
+        key = "$departure/$days/$length",
+        prompt = prompt,
+        visual = Visual.Story(story, reading = false),
+        landingTrip = LandingTrip(start, days),
+        answer = Answer.Choice((1..4).map { offset ->
+            Option.Label(txt(dateLabel(start.plusDays(offset.toLong()))), GlyphKind.PLAIN)
+        }, correct = days - 1),
+        speech = story + txt(" ") + prompt,
+        hint = Visual.Story(txt(
+            "$firstDay er éin dag etter avreise. Tel vidare.",
+            "$firstDay er én dag etter avreise. Tell videre.",
+        ), reading = false),
+        explanation = txt("Vi tel frå dagen etter avreise. $counted.", "Vi teller fra dagen etter avreise. $counted."),
+    )
+}
+
 // ── Shapes ─────────────────────────────────────────────────────────────────────────────────────
 
 private data class ShapeName(
@@ -303,6 +375,24 @@ private fun coins(r: Random, maxSum: Int, allowed: List<Int>, minCount: Int, max
 // ── Curriculum ─────────────────────────────────────────────────────────────────────────────────
 
 object MathCurriculum {
+
+    val calendar = Chapter(
+        id = "m_kalender",
+        subject = Subject.MATH,
+        title = txt("Kalenderen"),
+        look = PlanetLook(0xFF528EA9, 0xFFBFE3E2, 0xFF284962, ring = true),
+        skills = listOf(
+            math("m_weekdays", txt("Vekedagane", "Ukedagene"), txt("Dagen før og dagen etter"), 1, "7") {
+                calendarNeighbour(it.random, weekdays)
+            },
+            math("m_months", txt("Månadene", "Månedene"), txt("Månaden før og etter", "Måneden før og etter"), 2, "12") {
+                calendarNeighbour(it.random, monthLabels)
+            },
+            math("m_landing_date", txt("Landingsdatoen"), txt("Tel dagar på reise", "Tell dager på reise"), 3, "🚀", length = 6) {
+                landingDate(it.random)
+            },
+        ),
+    )
 
     val chapters: List<Chapter> = listOf(
         Chapter(

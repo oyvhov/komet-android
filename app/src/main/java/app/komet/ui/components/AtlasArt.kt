@@ -86,10 +86,16 @@ private val gridInk = Color(0xFFEDFAEF)
 private val beacon = Color(0xFFFF7556)
 
 @Composable
-internal fun AtlasMap(place: AtlasPlace) {
+internal fun AtlasMap(place: AtlasPlace, describeTerrain: Boolean = false) {
     val bounds = LocalVisualBox.current
     val width = minOf(bounds.width, bounds.height * 2, 700.dp)
-    val description = Txt("Verdskart med ein prikk ved ${kotlin.math.abs(place.latitude)}° ${if (place.latitude >= 0) "nord" else "sør"}, ${kotlin.math.abs(place.longitude)}° ${if (place.longitude >= 0) "aust" else "vest"}.",
+    val description = if (describeTerrain) {
+        val legend = Txt("Land er lyst og vatn er blått. ", "Land er lyst og vann er blått. ")
+        val position = if (place in app.komet.domain.atlasContinents)
+            Txt("Prikken ligg i eit lyst felt.", "Prikken ligger i et lyst felt.")
+        else Txt("Prikken ligg i eit blått felt.", "Prikken ligger i et blått felt.")
+        (legend + position).str()
+    } else Txt("Verdskart med ein prikk ved ${kotlin.math.abs(place.latitude)}° ${if (place.latitude >= 0) "nord" else "sør"}, ${kotlin.math.abs(place.longitude)}° ${if (place.longitude >= 0) "aust" else "vest"}.",
         "Verdenskart med en prikk ved ${kotlin.math.abs(place.latitude)}° ${if (place.latitude >= 0) "nord" else "sør"}, ${kotlin.math.abs(place.longitude)}° ${if (place.longitude >= 0) "øst" else "vest"}.").str()
     Box(Modifier.size(width, width / 2).clip(RoundedCornerShape(8.dp)).background(water).semantics { contentDescription = description }) {
         Image(painterResource(R.drawable.atlas_land), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
